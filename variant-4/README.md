@@ -1,6 +1,6 @@
 # Peyton & Aiden — scroll reveal concept
 
-This fourth concept starts on the full silver invitation artwork. A short downward swipe reveals the red lower card with a live days, hours, minutes, and seconds countdown. The source artwork is used as supplied, without number patches or added number backplates.
+This fourth concept uses the supplied tall artwork as one continuous image: the silver invitation fills the first phone screen, and a short downward swipe reveals the red lower card. Live days, hours, minutes, and seconds are overlaid in the open number area, with no added backplates.
 
 The timer uses the shared `../event-config.js` settings: June 17, 2028, in `America/Vancouver`, counting down to midnight at the start of the date.
 
