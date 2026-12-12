@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b9b8b6">
+  <meta name="description" content="Peyton and Aiden — Save the date">
+  <title>Peyton &amp; Aiden · Scroll reveal</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    html { scroll-behavior: smooth; }
+    body {
+      color: #fff;
+      overflow-x: hidden;
+      background: #75000d;
+      overscroll-behavior-y: contain;
+    }
+    .silver-screen {
+      position: relative;
+      height: 100svh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #bbb9b7;
+    }
+    .silver-art {
+      height: 75%;
+      background-image: url("assets/peytons-concept.png");
+      background-size: 100vw 100dvh;
+      background-position: center top;
+      background-repeat: no-repeat;
+    }
+    .silver-extension {
+      height: 25%;
+      background-color: #b9b8b6;
+      background-image:
+        radial-gradient(ellipse at 18% 38%, rgb(255 255 255 / 42%), transparent 44%),
+        radial-gradient(ellipse at 84% 70%, rgb(72 70 70 / 13%), transparent 48%),
+        repeating-linear-gradient(112deg, rgb(255 255 255 / 4%) 0 1px, rgb(0 0 0 / 2%) 1px 3px);
+    }
+    .red-screen {
+      position: relative;
+      height: 25svh;
+      height: 25dvh;
+      min-height: 180px;
+      overflow: hidden;
+      background-color: #75000d;
+      background-image: url("assets/peytons-concept.png");
+      background-size: 100vw 100dvh;
+      background-position: center bottom;
+      background-repeat: no-repeat;
+    }
+    .countdown {
+      position: absolute;
+      top: 29%;
+      left: 5%;
+      width: 90%;
+      height: 23%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      text-align: center;
+      color: #fff8f4;
+    }
+    .digit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      white-space: nowrap;
+      font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+      font-size: clamp(22px, 6.3vw, 49px);
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .number {
+      display: inline-block;
+      transform: scaleX(.72);
+      letter-spacing: -.06em;
+      text-shadow: 0 1px 1px rgb(0 0 0 / 12%);
+    }
+    @media (min-width: 700px) {
+      body { background: #75000d; }
+      .silver-screen, .red-screen {
+        width: min(46.2085dvh, 780px);
+        margin-inline: auto;
+      }
+      .silver-art { background-size: min(46.2085dvh, 780px) 100dvh; }
+      .red-screen { background-size: min(46.2085dvh, 780px) 100dvh; }
+      .digit { font-size: clamp(22px, 3.15dvh, 49px); }
+      .silver-extension { background-color: #b9b8b6; }
+    }
+  </style>
+</head>
+<body>
+  <main aria-label="Peyton and Aiden Save the Date">
+    <section class="silver-screen" aria-label="Silver invitation artwork">
+      <div class="silver-art" role="img" aria-label="Серебряная свадебная карточка Peyton и Aiden с фотографиями пары"></div>
+      <div class="silver-extension" aria-hidden="true"></div>
+    </section>
+    <section class="red-screen" aria-label="Live countdown to the wedding">
+      <div class="countdown" role="timer" aria-label="Countdown to June 17, 2028">
+        <span class="digit"><span class="number" id="days">--</span></span>
+        <span class="digit"><span class="number" id="hours">--</span></span>
+        <span class="digit"><span class="number" id="minutes">--</span></span>
+        <span class="digit"><span class="number" id="seconds">--</span></span>
+      </div>
+    </section>
+  </main>
+  <script src="../event-config.js"></script>
+  <script>
+    (() => {
+      const config = window.EVENT_CONFIG || {};
+      const digits = {
+        days: document.getElementById('days'),
+        hours: document.getElementById('hours'),
+        minutes: document.getElementById('minutes'),
+        seconds: document.getElementById('seconds'),
+      };
+      const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+      function eventInstant(date, timeZone) {
+        if (!datePattern.test(date) || !timeZone) return null;
+        const [year, month, day] = date.split('-').map(Number);
+        const intended = Date.UTC(year, month - 1, day);
+        const check = new Date(intended);
+        if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 ||
+            check.getUTCDate() !== day) return null;
+        try {
+          const formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+          });
+          let instant = intended;
+          for (let i = 0; i < 4; i++) {
+            const parts = Object.fromEntries(formatter.formatToParts(new Date(instant))
+              .filter(part => part.type !== 'literal')
+              .map(part => [part.type, Number(part.value)]));
+            instant += intended - Date.UTC(parts.year, parts.month - 1, parts.day,
+              parts.hour, parts.minute, parts.second);
+          }
+          return instant;
+        } catch (_) { return null; }
+      }
+
+      const target = eventInstant(config.date, config.timeZone);
+      if (target === null) return;
+      function update() {
+        let remaining = Math.max(0, target - Date.now());
+        const days = Math.floor(remaining / 86400000);
+        remaining %= 86400000;
+        const hours = Math.floor(remaining / 3600000);
+        remaining %= 3600000;
+        const minutes = Math.floor(remaining / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+        digits.days.textContent = String(days).padStart(2, '0');
+        digits.hours.textContent = String(hours).padStart(2, '0');
+        digits.minutes.textContent = String(minutes).padStart(2, '0');
+        digits.seconds.textContent = String(seconds).padStart(2, '0');
+      }
+      update();
+      window.setInterval(update, 1000);
+    })();
+  </script>
+</body>
+</html>
